@@ -12,8 +12,10 @@ Public repository, version 0.x, submitted to WordPress.org on 2026-11-23 and in 
 4. **Counting happens in the browser**, in `assets/tracker.js`, so it works behind a page cache. PHP never counts a view while building a page.
 5. **The script is not loaded for someone who can edit posts**, and `Visit::is_bot()` drops crawlers on the server.
 6. **`GET /stats` is behind `Rest::can_view()`** (default `manage_options`, filter `nhrrob_post_insights_capability`), with the REST nonce.
-7. **The screen is a React app in the style of my other plugins** (`.ai/DESIGN.md`, mockups in `docs/design/`): `@wordpress/scripts` only, no component, icon or chart library. One accent, teal. Light and dark theme.
+7. **The screen is a React app in the style of my other plugins** (`.ai/DESIGN.md`, `docs/design/README.md`): `@wordpress/scripts` only, no component, icon or chart library. One accent, teal. Light and dark theme.
 8. **Identifiers**: namespace `NHRRob\PostInsights\`, class `NHRRob_Post_Insights`, constants `NHRROB_POST_INSIGHTS_*`, option, table and hook prefix `nhrrob_post_insights_`, CSS and HTML id prefix `nhrrob-post-insights-`, CSS tokens `--ir-*`, REST namespace `nhrrob-post-insights/v1`, JS globals `nhrrobPostInsights` (front end) and `nhrrobPostInsightsApp` (dashboard), text domain `nhrrob-post-insights`.
+9. **This repository is public.** Pricing, competitor research, positioning, plans for paid features and private links stay out of it: its code, docs, issues and pull requests. They are kept privately, never here.
+10. **The admin CSS stays on its own screen.** It loads only on Tools → Post Insights, and every selector starts with a `nhrrob-post-insights-` class, except the six dark-theme rules that paint `html`, `body` and `#wpfooter` behind the app (`docs/DECISIONS.md`).
 
 ## Layout
 
@@ -32,7 +34,7 @@ includes/
   Admin.php        Tools → Post Insights: mount point, enqueue, boot data, Plugins row link, old address redirect
 assets/tracker.js  reports the view and the time in view; plain script, not built
 admin/src/         React source: index.js, app.js, api.js, format.js, sources.js (a referrer's kind), components/ (AppShell, Filters, ui, DayChart, toasts), screens/ (Overview, Posts, Post, Referrers), style.scss
-docs/design/       the chosen mockups (Claude design canvas files); not shipped
+docs/design/       which design was chosen and where its mockups are; not shipped
 docs/wporg/        icon.html and banner.html, the sources of the WordPress.org icon and banners; render.mjs (Playwright) writes them to .wordpress-org/
 .wordpress-org/    WordPress.org listing: icon, banners, screenshot-1 to 5 (captioned in readme.txt's == Screenshots ==); not shipped
 admin/build/       compiled output (committed, ships)

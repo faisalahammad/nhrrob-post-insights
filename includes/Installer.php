@@ -91,30 +91,52 @@ class Installer {
 			) {$charset};"
 		);
 
-		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_daily', "SELECT day, post_id, %s, '', views, seconds FROM %i", self::POST );
-		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_referrers', 'SELECT day, post_id, %s, host, views, 0 FROM %i', self::HOST );
+		// The version is kept only once the table is there, so a failed create is tried again.
+		if ( ! self::exists( $table ) ) {
+			return;
+		}
+
+		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_daily', self::POST );
+		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_referrers', self::HOST );
 
 		// Autoloaded: it is read on every request.
 		update_option( self::OPTION, self::DB_VERSION, true );
 	}
 
 	/**
-	 * Copy the rows of an old table into the table as one kind, then drop it.
+	 * Whether a table exists.
 	 *
-	 * @param string $old    Old table.
-	 * @param string $select SELECT of day, post_id, kind (%s), item, views and seconds from the old table (%i).
-	 * @param string $kind   The rows' kind.
-	 * @return void
+	 * @param string $table Table.
+	 * @return bool
 	 */
-	private static function migrate( $old, $select, $kind ) {
+	private static function exists( $table ) {
 		global $wpdb;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- moving the plugin's own rows once; $select is one of two fixed strings above.
-		if ( $old !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $old ) ) ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a check of the plugin's own table, while installing.
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+	}
+
+	/**
+	 * Copy the rows of an old table into the table as one kind, then drop it.
+	 *
+	 * @param string $old  Old table.
+	 * @param string $kind The rows' kind: POST for the daily table, HOST for the referrers table.
+	 * @return void
+	 */
+	private static function migrate( $old, $kind ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- moving the plugin's own rows once.
+		if ( ! self::exists( $old ) ) {
 			return;
 		}
 
-		$copied = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (day, post_id, kind, item, views, seconds) ' . $select, self::table(), $kind, $old ) );
+		// Each query is written out whole, so no SQL is passed around in a variable.
+		if ( self::POST === $kind ) {
+			$copied = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (day, post_id, kind, item, views, seconds) SELECT day, post_id, %s, '', views, seconds FROM %i", self::table(), $kind, $old ) );
+		} else {
+			$copied = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (day, post_id, kind, item, views, seconds) SELECT day, post_id, %s, host, views, 0 FROM %i', self::table(), $kind, $old ) );
+		}
 
 		if ( false !== $copied ) {
 			$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old ) );
