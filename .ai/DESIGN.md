@@ -1,6 +1,6 @@
 # DESIGN — Post Insights admin app
 
-> Dev-only document. Implemented in `admin/src/style.scss` (tokens and layout) and `admin/src/components/` (primitives). The chosen mockups are in `docs/design/` (option A of issue #19, chosen on 2026-11-20).
+> Dev-only document. Implemented in `admin/src/style.scss` (tokens and layout) and `admin/src/components/` (primitives). The design is option A of issue #19, chosen on 2026-11-20; `docs/design/README.md` says where its mockups are.
 
 ## 1. Direction
 
@@ -52,9 +52,9 @@ The name shown in the UI is **Post Insights**. "NHR" never appears.
 - **One post**: "← All posts", the title, published date and View post / Edit, the filter row, three Kpis, the chart and its sources side by side.
 - **Referrers**: five cards that narrow the list (All sources, Search, Social, Other sites, No referrer), each with its share and views, then one ranked table: rank, source, kind, share with a meter, views, change. The kind is told from the host name in `admin/src/sources.js`.
 
-## 6. Pro
+## 6. Add-ons
 
-Pro adds to this app, never a separate UI (the Pro repo's PRD): a "Pro" group in the left menu (Reading, Read next), tabs on one post (Reading map, Read next), columns through the columns hook and a Kpi. Without Pro none of it shows, and nothing in the free plugin mentions Pro. The menu group and the tabs come through the JS filters `nhrrobPostInsights.screens` and `nhrrobPostInsights.postTabs` (`CLAUDE.md`): a group heading in the left menu, and a segmented tab bar under the filter row on one post ("Numbers" first), shown only when there is more than one tab.
+Another plugin adds to this app, never a separate UI: a group in the left menu, tabs on one post, columns through the columns hook and a Kpi. Without one, none of it shows. The menu group and the tabs come through the JS filters `nhrrobPostInsights.screens` and `nhrrobPostInsights.postTabs` (`CLAUDE.md`): a group heading in the left menu, and a segmented tab bar under the filter row on one post ("Numbers" first), shown only when there is more than one tab.
 
 ## 7. Copy
 

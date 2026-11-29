@@ -5,6 +5,7 @@ What was done and what is left open, one section per day, newest first.
 ## 2026-11-30
 
 - Plugin Check warned that `$select` reached `$wpdb->query()` unescaped in `Installer::migrate()`. It was one of two fixed strings, never input; each `INSERT … SELECT` is now written out whole. The rows moved from the 0.5 tables are the same before and after.
+- `/wporg-ready` before replying to the review: the canvas mockups and the paid-screens part of `.ai/DESIGN.md` are kept privately now, `package.json` ships in the zip, and `CLAUDE.md` gained rules 9 and 10. The dark-theme rules on `html`, `body` and `#wpfooter` stay and are explained to the reviewer.
 
 ## 2026-11-29
 
