@@ -1,0 +1,46 @@
+# Notes
+
+What was done and what is left open, one section per day, newest first.
+
+## 2026-11-29
+
+- Added `.wordpress-org/blueprints/blueprint.json` (#42), the same shape as the other NHR plugins: it installs the plugin from WordPress.org by its slug, logs in and opens Tools → Post Insights. The slug resolves only once the plugin is listed there.
+
+## 2026-11-25
+
+- 0.6.1: adopted the NHR UI contract (shared `--nhr-*` tokens with the old values as fallback, `nhr-app` class, `window.nhrUi.theme`, `nhr_admin_parent_menu`). The screen looks the same when nothing sets them.
+- 0.6.2, after the WordPress.org review: `Installer` keeps its version only once the table exists, so a failed create is tried again on the next `init`. The readme's `== Section ==` headings get a blank line after them.
+- The review also said the primary key passes InnoDB's 767-byte limit on old MySQL. It doesn't: 767 bytes is the limit of one column in an index (`varchar(191)` utf8mb4 is 764), the key over all its columns may be 3072 (MyISAM 1000). The table was created on MySQL 5.5, 5.6 and MariaDB 10.1 with `innodb_large_prefix` off (Antelope, Compact) and on 5.7 and MariaDB 10.2, in Docker; a single `varchar(192)` key failed on the first three.
+
+## 2026-11-24
+
+### Where things stood
+
+0.5.2 was in review on WordPress.org. The counts were in two tables,
+`_daily` and `_referrers`.
+
+### What was done
+
+- 0.6.0: one table, `{prefix}nhrrob_post_insights`, with a `kind` per row
+  (`post`, `host`) and an `item` (empty, or the host). `Installer` moves the
+  rows of the two old tables in on the first load after the update and drops
+  them. Every read in `Store` names its kind. Another plugin can keep its own
+  kind of counter in the same table. See [DECISIONS.md](DECISIONS.md).
+- Checked on the dev site: the old rows moved over with the same sums, the
+  old tables are gone, `/stats` and `/posts` answer as before, and the smoke
+  test passes.
+
+- Robin chose to keep one table (no tables would mean racy counts and slow
+  dashboards on post meta), and asked for read functions so the blog and
+  NHR Social Share stop querying the table: `Read` in 0.6.0.
+
+### Left open
+
+- The submitted 0.5.2 still has two tables. After approval, release 0.6.0
+  to WordPress.org as usual.
+
+### Release on a tag
+
+- The tag push now also makes the GitHub release (a second job in
+  `deploy-on-pushing-a-new-tag.yml`), so a release is only `git tag` and
+  `git push` of the tag. Robin's request, the same in every plugin.
