@@ -2,6 +2,10 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2026-11-30
+
+- Plugin Check warned that `$select` reached `$wpdb->query()` unescaped in `Installer::migrate()`. It was one of two fixed strings, never input; each `INSERT … SELECT` is now written out whole. The rows moved from the 0.5 tables are the same before and after.
+
 ## 2026-11-29
 
 - Added `.wordpress-org/blueprints/blueprint.json` (#42), the same shape as the other NHR plugins: it installs the plugin from WordPress.org by its slug, logs in and opens Tools → Post Insights. The slug resolves only once the plugin is listed there.
