@@ -5,6 +5,7 @@ What was done and what is left open, one section per day, newest first.
 ## 2026-11-29
 
 - Added `.wordpress-org/blueprints/blueprint.json` (#42), the same shape as the other NHR plugins: it installs the plugin from WordPress.org by its slug, logs in and opens Tools → Post Insights. The slug resolves only once the plugin is listed there.
+- CI: `setup-php` could not set up WP-CLI on some PHP versions, so `php.yml` now downloads it in its own step.
 
 ## 2026-11-25
 
