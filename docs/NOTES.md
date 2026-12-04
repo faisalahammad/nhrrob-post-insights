@@ -6,6 +6,7 @@ What was done and what is left open, one section per day, newest first.
 
 - The WordPress.org listing's name and tags now say what a user searches for: "Post Views Counter & Privacy-Friendly Analytics" after the brand, and `stats` and `cookieless` in place of `referrers` and `privacy`. The readme and its tags reach the listing with a push to `trunk`; the `Plugin Name` header goes out with the next release.
 - Brought in `trunk`'s readme commit (GitHub and Slack links at the top of the description), which `main` did not have, so pushing `main` to `trunk` keeps it.
+- The push to `trunk` did not update the listing: the readme workflow stops when a file other than the readme and assets changed, and the `Plugin Name` header had. Released as 0.6.3 instead, which carries the name and the tags.
 
 ## 2026-11-30
 
