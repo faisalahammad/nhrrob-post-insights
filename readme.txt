@@ -4,7 +4,7 @@ Tags: analytics, post views, statistics, stats, cookieless
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.6.2
+Stable tag: 0.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ In the plugin's `admin/src` folder. `admin/build` is made from it with `@wordpre
 5. The dark theme.
 
 == Changelog ==
+
+= 0.6.3 =
+* The plugin's name says what it does: Post Views Counter & Privacy-Friendly Analytics.
 
 = 0.6.2 =
 * If the table cannot be created, the plugin tries again on the next page load instead of going on without it.
