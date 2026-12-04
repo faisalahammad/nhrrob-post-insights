@@ -1,6 +1,6 @@
-=== NHR Post Insights ===
+=== NHR Post Insights – Post Views Counter & Privacy-Friendly Analytics ===
 Contributors: nhrrob
-Tags: analytics, statistics, post views, referrers, privacy
+Tags: analytics, post views, statistics, stats, cookieless
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
