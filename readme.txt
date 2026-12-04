@@ -1,6 +1,6 @@
-=== NHR Post Insights ===
+=== NHR Post Insights – Post Views Counter & Privacy-Friendly Analytics ===
 Contributors: nhrrob
-Tags: analytics, statistics, post views, referrers, privacy
+Tags: analytics, post views, statistics, stats, cookieless
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -11,6 +11,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 How many readers each post gets, where they come from and how long they stay. No cookies, and the numbers stay on your site.
 
 == Description ==
+
+🚀 [GitHub Repository](https://github.com/nhrrob/nhrrob-post-insights) – Found a bug or have a feature request? Let us know!  
+💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!
 
 NHR Post Insights counts the views of your posts and pages and shows them in the dashboard. It sets no cookie, stores nothing in the visitor's browser and sends nothing to another service.
 

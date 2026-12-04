@@ -2,6 +2,11 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2026-12-04
+
+- The WordPress.org listing's name and tags now say what a user searches for: "Post Views Counter & Privacy-Friendly Analytics" after the brand, and `stats` and `cookieless` in place of `referrers` and `privacy`. The readme and its tags reach the listing with a push to `trunk`; the `Plugin Name` header goes out with the next release.
+- Brought in `trunk`'s readme commit (GitHub and Slack links at the top of the description), which `main` did not have, so pushing `main` to `trunk` keeps it.
+
 ## 2026-11-30
 
 - Plugin Check warned that `$select` reached `$wpdb->query()` unescaped in `Installer::migrate()`. It was one of two fixed strings, never input; each `INSERT … SELECT` is now written out whole. The rows moved from the 0.5 tables are the same before and after.
