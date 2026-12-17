@@ -4,7 +4,7 @@ Tags: analytics, post views, statistics, stats, cookieless
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.3
+Stable tag: 0.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,11 @@ In the plugin's `admin/src` folder. `admin/build` is made from it with `@wordpre
 5. The dark theme.
 
 == Changelog ==
+
+= 0.6.4 =
+* If moving the counts in from the tables of 0.5 and before fails, the plugin keeps those tables and tries again on the next page load, so no views are lost.
+* Tested up to WordPress 7.2.
+* Props [Faisal Ahammad](https://github.com/faisalahammad) for the retry and the decision log.
 
 = 0.6.3 =
 * The plugin's name says what it does: Post Views Counter & Privacy-Friendly Analytics.
