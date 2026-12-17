@@ -4,6 +4,7 @@ What was done and what is left open, one section per day, newest first.
 
 ## 2026-12-17
 
+- Moved to NHR Secure's flow (#52): pull requests into `dev`, the `merged-to-dev` label and workflow, CI on pull requests into `dev`, and the release steps in `CLAUDE.md` now go through `dev` and end by closing the released issues. Took in #43's status update: the plugin is on WordPress.org since 0.6.2.
 - Brought `main` into `dev`: #48, #49, #50, #57 and #58 had gone into `main` while `dev` held #54 and #55. The two review skills became one: `dev`'s flow (pull requests into `dev`, issues closed at release, #52) with `main`'s blocker list and commands. `triage.yml` starts working once `dev` is released into `main`, the default branch.
 - Trimmed #50's decision log: dropped the row that recorded the logging rule inside the log, put the intro back to one sentence (the rule is in `CLAUDE.md`), and left "Who" empty on the twelve rows whose reason was never recorded, since it isn't known who decided them.
 
@@ -13,6 +14,7 @@ What was done and what is left open, one section per day, newest first.
 
 ## 2026-12-04
 
+- WordPress.org approved the plugin, and 0.6.2 was released there as its first version on 2026-12-03 (the `v0.6.2` tag deployed `trunk`, `tags/0.6.2` and the listing assets). The 0.5.2 with two tables that was in review never reached WordPress.org, so no site there needed the move to one table; only the blog did.
 - The WordPress.org listing's name and tags now say what a user searches for: "Post Views Counter & Privacy-Friendly Analytics" after the brand, and `stats` and `cookieless` in place of `referrers` and `privacy`. The readme and its tags reach the listing with a push to `trunk`; the `Plugin Name` header goes out with the next release.
 - Brought in `trunk`'s readme commit (GitHub and Slack links at the top of the description), which `main` did not have, so pushing `main` to `trunk` keeps it.
 - The push to `trunk` did not update the listing: the readme workflow stops when a file other than the readme and assets changed, and the `Plugin Name` header had. Released as 0.6.3 instead, which carries the name and the tags.
