@@ -2,6 +2,10 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2026-12-16
+
+- Added `.ai/skills/review_pr.md`, adapted from NHR Social Share's, for the first outside pull requests (#48, #49, #50). Its blocker list follows this plugin's rules: visitor privacy, outside requests, the open tracking routes, the `/stats` gate, `Installer`, `uninstall.php` and anything run on every request.
+
 ## 2026-12-04
 
 - The WordPress.org listing's name and tags now say what a user searches for: "Post Views Counter & Privacy-Friendly Analytics" after the brand, and `stats` and `cookieless` in place of `referrers` and `privacy`. The readme and its tags reach the listing with a push to `trunk`; the `Plugin Name` header goes out with the next release.
