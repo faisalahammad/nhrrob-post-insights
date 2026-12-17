@@ -1,6 +1,6 @@
 <?php
 /**
- * The REST routes: two the tracking script calls for every visitor, one the dashboard app reads.
+ * The REST routes: two the tracking script calls for every visitor, two the dashboard app reads.
  *
  * @package NHRRob\PostInsights
  */
@@ -75,6 +75,17 @@ class Rest {
 
 		register_rest_route(
 			self::REST_NAMESPACE,
+			'/posts',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ $this, 'posts' ],
+				'permission_callback' => [ self::class, 'can_view' ],
+				'args'                => self::posts_args(),
+			]
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
 			'/stats',
 			[
 				'methods'             => 'GET',
@@ -85,9 +96,44 @@ class Rest {
 						'default'           => 30,
 						'sanitize_callback' => 'absint',
 					],
-				],
+					'post' => [
+						'default'           => 0,
+						'sanitize_callback' => 'absint',
+					],
+				] + Filters::args(),
 			]
 		);
+	}
+
+	/**
+	 * The arguments of GET /posts. `days` 0 is all time.
+	 *
+	 * @return array
+	 */
+	public static function posts_args() {
+		return [
+			'days'    => [
+				'type'              => 'integer',
+				'default'           => 30,
+				'sanitize_callback' => 'absint',
+			],
+			'orderby' => [
+				'type'    => 'string',
+				'default' => 'views',
+				'enum'    => array_keys( Store::ORDERBY ),
+			],
+			'order'   => [
+				'type'    => 'string',
+				'default' => 'desc',
+				'enum'    => [ 'asc', 'desc' ],
+			],
+			'page'    => [
+				'type'              => 'integer',
+				'default'           => 1,
+				'sanitize_callback' => 'absint',
+				'minimum'           => 1,
+			],
+		] + Filters::args( true );
 	}
 
 	/**
@@ -144,12 +190,37 @@ class Rest {
 	}
 
 	/**
-	 * The numbers of the last days.
+	 * The numbers of the last days, of the site or of one post.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
 	 */
 	public function stats( $request ) {
-		return rest_ensure_response( Store::stats( $request['days'] ) );
+		return rest_ensure_response( Store::stats( $request['days'], $request['post'], self::filters( $request ) ) );
+	}
+
+	/**
+	 * One page of the table of every post.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public function posts( $request ) {
+		return rest_ensure_response( Store::posts( $request['days'], $request['orderby'], $request['order'], $request['page'], self::filters( $request ) ) );
+	}
+
+	/**
+	 * The filters of a request, as sanitized by their arguments.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array
+	 */
+	private static function filters( $request ) {
+		return [
+			'type'   => (string) $request['type'],
+			'from'   => (string) $request['from'],
+			'to'     => (string) $request['to'],
+			'search' => (string) $request['search'],
+		];
 	}
 }
