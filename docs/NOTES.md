@@ -2,6 +2,10 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2026-12-17
+
+- Trimmed #50's decision log: dropped the row that recorded the logging rule inside the log, put the intro back to one sentence (the rule is in `CLAUDE.md`), and left "Who" empty on the twelve rows whose reason was never recorded, since it isn't known who decided them.
+
 ## 2026-12-16
 
 - Added `.ai/skills/review_pr.md`, adapted from NHR Social Share's, for the first outside pull requests (#48, #49, #50). Its blocker list follows this plugin's rules: visitor privacy, outside requests, the open tracking routes, the `/stats` gate, `Installer`, `uninstall.php` and anything run on every request.
