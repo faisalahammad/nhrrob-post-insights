@@ -6,6 +6,8 @@ Public repository, version 0.x, submitted to WordPress.org on 2026-11-23 and in 
 
 **Read first:** `docs/DECISIONS.md` records why things are built this way and whether each choice can be undone. A pull request that adds a tool, script, check, dependency or rule adds a row there in the same pull request. One that reverses a decision changes its row rather than deleting it: strike the old row and add a new one.
 
+How a pull request is reviewed, step by step: `.ai/skills/review_pr.md` (the same as in NHR Secure and NHR Social Share).
+
 ## Rules that are specific to this plugin
 
 1. **Nothing identifies a visitor.** No cookie, nothing in the browser's storage, no IP address, no user agent and no full referrer address is stored. A referrer is reduced to its host by `Visit::host()` before it reaches the database.
