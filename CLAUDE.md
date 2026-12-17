@@ -1,8 +1,10 @@
 # NHR Post Insights — project notes
 
-Slug `nhrrob-post-insights` · display name "NHR Post Insights" · menu label **Post Insights** (Dashboard → Post Insights; never "NHR" in the UI).
+Slug `nhrrob-post-insights` · display name "NHR Post Insights – Post Views Counter & Privacy-Friendly Analytics" (brand, then the words people search for, as in Secure) · menu label **Post Insights** (Tools → Post Insights; never "NHR" in the UI).
 
-Private repository, version 0.x, not on WordPress.org. `.ai/PRD.md` holds the scope, what was left out on purpose and the candidates for a paid version: read it before proposing a feature.
+Public repository, version 0.x, submitted to WordPress.org on 2026-11-23 and in review. `.ai/PRD.md` holds the scope and what was left out on purpose: read it before proposing a feature, and ask Robin before building one it does not list.
+
+**Read first:** `docs/DECISIONS.md` records why things are built this way and whether each choice can be undone. A pull request that adds a tool, script, check, dependency or rule adds a row there in the same pull request. One that reverses a decision changes its row rather than deleting it: strike the old row and add a new one.
 
 ## Issues
 
@@ -17,26 +19,37 @@ Private repository, version 0.x, not on WordPress.org. `.ai/PRD.md` holds the sc
 4. **Counting happens in the browser**, in `assets/tracker.js`, so it works behind a page cache. PHP never counts a view while building a page.
 5. **The script is not loaded for someone who can edit posts**, and `Visit::is_bot()` drops crawlers on the server.
 6. **`GET /stats` is behind `Rest::can_view()`** (default `manage_options`, filter `nhrrob_post_insights_capability`), with the REST nonce.
-7. **The screen is a React app in the style of my other plugins** (`.ai/DESIGN.md`): `@wordpress/scripts` only, no component, icon or chart library. Light and dark theme.
+7. **The screen is a React app in the style of my other plugins** (`.ai/DESIGN.md`, `docs/design/README.md`): `@wordpress/scripts` only, no component, icon or chart library. One accent, teal. Light and dark theme.
 8. **Identifiers**: namespace `NHRRob\PostInsights\`, class `NHRRob_Post_Insights`, constants `NHRROB_POST_INSIGHTS_*`, option, table and hook prefix `nhrrob_post_insights_`, CSS and HTML id prefix `nhrrob-post-insights-`, CSS tokens `--ir-*`, REST namespace `nhrrob-post-insights/v1`, JS globals `nhrrobPostInsights` (front end) and `nhrrobPostInsightsApp` (dashboard), text domain `nhrrob-post-insights`.
+9. **This repository is public.** Pricing, competitor research, positioning, plans for paid features and private links stay out of it: its code, docs, issues and pull requests. They are kept privately, never here.
+10. **The admin CSS stays on its own screen.** It loads only on Tools → Post Insights, and every selector starts with a `nhrrob-post-insights-` class, except the six dark-theme rules that paint `html`, `body` and `#wpfooter` behind the app (`docs/DECISIONS.md`).
 
 ## Layout
 
 ```
 nhrrob-post-insights.php   main class, constants; Installer and Rest always, Admin in the dashboard, Tracker on the front end
-uninstall.php              drops the two tables and deletes the option, per site
+uninstall.php              drops the table (and the two tables of 0.5 and before) and deletes the option, per site
 includes/
-  Installer.php    the two tables, created on activation and when DB_VERSION changes
+  Installer.php    the one table, created on activation and when DB_VERSION changes; moves in the rows of the 0.5 tables once
   Visit.php        which visits count: is_bot(), host(), seconds(), counts()
-  Store.php        add_view(), add_seconds(), stats()
+  Store.php        add_view(), add_seconds(), stats(), posts()
+  Filters.php      the dashboard's filters: type, from, to, search; sanitized, the range they resolve to, the WHERE of a read
   Tracker.php      enqueues assets/tracker.js on a single post or page, for visitors
-  Rest.php         POST /view and /time (open), GET /stats (gated)
-  Admin.php        Dashboard → Post Insights: mount point, enqueue, boot data
+  Rest.php         POST /view and /time (open), GET /stats and /posts (gated)
+  Columns.php      the columns and tiles an add-on declares
+  Read.php         stable reads for other plugins: totals, popular, hosts, referrals
+  Admin.php        Tools → Post Insights: mount point, enqueue, boot data, Plugins row link, old address redirect
 assets/tracker.js  reports the view and the time in view; plain script, not built
-admin/src/         React source: index.js, app.js, api.js, format.js, components/ (AppShell, ui, DayChart, toasts), screens/ (Overview, Posts, Referrers), style.scss
+admin/src/         React source: index.js, app.js, api.js, format.js, sources.js (a referrer's kind), components/ (AppShell, Filters, ui, DayChart, toasts), screens/ (Overview, Posts, Post, Referrers), style.scss
+docs/design/       which design was chosen and where its mockups are; not shipped
+docs/wporg/        icon.html and banner.html, the sources of the WordPress.org icon and banners; render.mjs (Playwright) writes them to .wordpress-org/
+.wordpress-org/    WordPress.org listing: icon, banners, screenshot-1 to 5 (captioned in readme.txt's == Screenshots ==); not shipped
 admin/build/       compiled output (committed, ships)
 tests/             PHPUnit + WP_Mock
 .github/workflows/php.yml   PHPCS, then per PHP version: syntax, unit tests, smoke test
+.github/workflows/plugin-check.yml  WordPress.org's Plugin Check on the zip's files, on every pull request
+.github/workflows/deploy-on-pushing-a-new-tag.yml  a new tag (v<version>) sends that version, with .wordpress-org/, to WordPress.org (10up deploy action); as in Secure
+.github/workflows/deploy-readme-asset-on-pushing-on-trunk.yml  a push to the `trunk` branch updates only readme.txt and .wordpress-org/ on WordPress.org; as in Secure
 .github/ci/smoke.php        calls every GET route inside a real WordPress, fails on any PHP notice
 ```
 
@@ -44,9 +57,10 @@ tests/             PHPUnit + WP_Mock
 
 | Where | Holds |
 |---|---|
-| table `{prefix}nhrrob_post_insights_daily` | `day`, `post_id`, `views`, `seconds`: one row per post per day |
-| table `{prefix}nhrrob_post_insights_referrers` | `day`, `post_id`, `host`, `views`: one row per post, day and referring site |
-| option `nhrrob_post_insights_db_version` | the layout version of the tables, not autoloaded |
+| table `{prefix}nhrrob_post_insights` (`Installer::table()`) | `day`, `post_id`, `kind`, `item`, `views`, `seconds`, one row per day, post, kind and item. Kind `post` (`Installer::POST`): the post's views and seconds of the day, `item` empty. Kind `host` (`Installer::HOST`): views from one referring site, its host in `item`. Every read names its kind. |
+| option `nhrrob_post_insights_db_version` | the layout version of the table, autoloaded (read on every request). 3 since 0.6.0: one table; the rows of the 0.5 tables `_daily` and `_referrers` are moved in once and those tables dropped |
+
+One table is the rule for this plugin and any add-on: another plugin keeps its counters in this table under a kind of its own (at most 16 characters), never in a table of its own.
 
 A day is the site's own date (`current_time()`). Average time is `seconds / views` of the same rows.
 
@@ -54,14 +68,23 @@ A day is the site's own date (`current_time()`). Average time is `seconds / view
 
 - `POST /view`: `post`, `referrer` → `204`. Counts one view today, and the referring host when it is another site.
 - `POST /time`: `post`, `seconds` → `204`. Adds seconds, at most `Visit::MAX_SECONDS` per request.
-- `GET /stats?days=30`: `days` (each with `day`, `views`, `seconds`, empty days included), `views`, `seconds`, `posts` (top 50), `referrers` (top 50).
+- Filters, on both GET routes: `type` (a public post type that is counted, empty for all), `from` and `to` (Y-m-d; a custom range used only when both are given and in order, ending today at the latest and spanning at most `Filters::MAX_DAYS`, otherwise `days` applies). On `/posts` also `search` (words in the title, at most 100 characters). An unknown value is ignored, never an error. Category, tag and author filters are planned as free (`.ai/PRD.md`).
+- `GET /stats?days=30&post=0`: `days` (each with `day`, `views`, `seconds`, empty days included), `views`, `seconds`, `direct` (views with no referrer: the views less the referred views, never below zero), `read` (posts with a view), `posts` (top 50), `referrers` (top 50), `previous` (the same number of days right before: `views`, `seconds`, `direct`, `read`, and `referrers` as views by host for the hosts listed; null for all time). `days=0` is all time, from the first day with a view. `post` narrows every number to one post; 0 is the whole site.
+- `GET /posts?days=30&orderby=views&order=desc&page=1`: one page (`Store::PER_PAGE`, 20) of every published, public post, also those without a view: `posts` (each with `id`, `title`, `link`, `edit`, `date`, `views`, `seconds`, `before` (views in the days right before, null for all time), `extra`), `total`, `pages`. `orderby` is `title`, `date`, `views` or `average`. Behind `Rest::can_view()`.
 
 ## Hooks for an add-on
 
+- class `Read`, for other plugins and themes that only read: `totals( $post_id )` (views, seconds, all time), `popular( $min, $limit )` (post IDs), `hosts( $from, $to )` (host => views), `referrals( $post_ids )` (post_id, day, host, views). They never query the table themselves, so its layout can change; keep these arguments and answers stable, and migrate the data in `Installer` when the layout changes.
+- table `Installer::table()`: an add-on writes and reads rows of its own `kind` there (`Filters::where()` gives the days and the post; add the kind). Uninstalling this plugin drops it.
 - filter `nhrrob_post_insights_capability`: who may see the numbers.
 - filter `nhrrob_post_insights_counts`: whether views of a post are counted.
 - action `nhrrob_post_insights_view`: after a view was counted, with the post ID and the referring host.
-- filter `nhrrob_post_insights_stats`: the numbers before they go to the app.
+- filter `nhrrob_post_insights_stats`: the numbers before they go to the app, with the days, the post (0 for the whole site) and the resolved filters (`from`, `to`, `type`, `search`, and `custom`: whether the days are a custom range), so an add-on's tiles can follow a custom range or a type. An add-on's tile values go in `extra`, by key; one post's screen shows no add-on tiles.
+- filter `nhrrob_post_insights_columns`: `[ 'columns' => [...], 'tiles' => [...] ]`, each entry `key`, `label`, `kind` (`number`, `time` in seconds, or `text`). `Columns::get()` drops a malformed entry and passes the rest to the app as `nhrrobPostInsightsApp.extra`.
+- filter `nhrrob_post_insights_posts`: the rows of one page of `GET /posts`, with the days and the resolved filters; fill a declared column in each row's `extra`, by key. Only that page's rows, so an add-on never loads every post.
+- action `nhrrob_post_insights_enqueue`: on the app's screen only, after the app's script (handle passed). Enqueue the add-on's script here, depending on `wp-hooks` and `wp-element`; the app starts on `DOMContentLoaded`, so a footer script is in time.
+- JS filter `nhrrobPostInsights.screens`: the left menu's screens, `[ { id, label, component } ]`, optionally `group` (a heading above the add-on's items) and `icon` (an element; without it a placeholder icon). A screen gets the same props as Overview (`data` of `/stats`, `range`, `against`, `query`, `extra`, `onNavigate`, `onOpen`). An entry without an id, label or component, or with an id already used, is dropped.
+- JS filter `nhrrobPostInsights.postTabs`: the tabs of one post's screen, `[ { id, label, component } ]`, with the post as the second argument. The first tab is the post's own numbers; a tab gets the screen's props (`data`, `post`, `range`, `against`, `query`). One tab shows no tab bar.
 
 ## Commands
 
@@ -73,3 +96,13 @@ composer test:unit
 ```
 
 After a change to `admin/src`, run the lint and the build and commit `admin/build`.
+
+## Releases
+
+Releases are made by hand, as in Secure; nothing is tagged on a version change.
+
+1. On a branch: raise `Version` in the header (and the class constant), `Stable tag` and `package.json`'s `version`, and add a `= x.y.z =` section under `== Changelog ==` in `readme.txt`. Merge it into `main`.
+2. Tag `main` and push the tag: `git tag v<version> && git push origin v<version>`. The tag push runs `deploy-on-pushing-a-new-tag.yml`, which sends the version to WordPress.org with the `SVN_USERNAME` and `SVN_PASSWORD` secrets and, in a separate job, makes the GitHub release with that version's changelog from `readme.txt`; don't make one by hand. Until WordPress.org approves the plugin and the secrets are set, the deploy job fails; the tag and the GitHub release still work for the blog.
+3. To change only the readme or the listing's images, push to `trunk`. Bring `trunk` up to `main` after each release.
+
+The blog (`nhrrob/nazmulrobin_blog`) requires the plugin by these tags with Composer, so a release reaches it in Dependabot's next pull request.

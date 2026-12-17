@@ -4,7 +4,8 @@
 		'wp-api-fetch',
 		'wp-date',
 		'wp-element',
+		'wp-hooks',
 		'wp-i18n'
 	),
-	'version' => 'abc46eb6b811c4b70442'
+	'version' => '5ef2f692fea2d9e8c228'
 );

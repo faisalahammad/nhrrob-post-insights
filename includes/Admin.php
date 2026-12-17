@@ -1,6 +1,6 @@
 <?php
 /**
- * The dashboard screen: Dashboard → Post Insights.
+ * The dashboard screen: Tools → Post Insights.
  *
  * @package NHRRob\PostInsights
  */
@@ -34,18 +34,66 @@ class Admin {
 	 */
 	public function init() {
 		add_action( 'admin_menu', [ $this, 'menu' ] );
+		add_action( 'admin_menu', [ $this, 'redirect_old_address' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
+		add_filter( 'plugin_action_links_' . plugin_basename( NHRROB_POST_INSIGHTS_FILE ), [ $this, 'action_links' ] );
 	}
 
 	/**
-	 * Add the screen under Dashboard.
+	 * Add the screen under Tools.
 	 *
 	 * @return void
 	 */
 	public function menu() {
 		/** This filter is documented in includes/Rest.php */
 		$capability = (string) apply_filters( 'nhrrob_post_insights_capability', 'manage_options' );
-		$this->hook = add_dashboard_page( __( 'Post Insights', 'nhrrob-post-insights' ), __( 'Post Insights', 'nhrrob-post-insights' ), $capability, self::SLUG, [ $this, 'render' ] );
+		/**
+		 * Filters the menu this screen sits under: '' keeps it where it is, a
+		 * parent menu's slug moves it there (one menu for several plugins).
+		 *
+		 * @param string $parent Parent menu slug, or ''.
+		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- shared by every NHR plugin, so it can't carry this one's prefix.
+		$parent = (string) apply_filters( 'nhr_admin_parent_menu', '' );
+
+		$this->hook = '' === $parent
+			? add_management_page( __( 'Post Insights', 'nhrrob-post-insights' ), __( 'Post Insights', 'nhrrob-post-insights' ), $capability, self::SLUG, [ $this, 'render' ] )
+			: add_submenu_page( $parent, __( 'Post Insights', 'nhrrob-post-insights' ), __( 'Post Insights', 'nhrrob-post-insights' ), $capability, self::SLUG, [ $this, 'render' ] );
+	}
+
+	/**
+	 * Send the screen's old address under Dashboard to Tools, so a bookmark
+	 * still works. Runs on admin_menu, before core refuses the unknown page.
+	 *
+	 * @return void
+	 */
+	public function redirect_old_address() {
+		global $pagenow;
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared, never stored.
+		if ( 'index.php' !== $pagenow || ! isset( $_GET['page'] ) || self::SLUG !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+			return;
+		}
+
+		wp_safe_redirect( admin_url( 'tools.php?page=' . self::SLUG ) );
+		exit;
+	}
+
+	/**
+	 * A "View insights" link on the plugin's row of the Plugins screen, for
+	 * whoever may see the numbers.
+	 *
+	 * @param array $links Action links.
+	 * @return array
+	 */
+	public function action_links( $links ) {
+		if ( ! Rest::can_view() ) {
+			return $links;
+		}
+
+		array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'tools.php?page=' . self::SLUG ) ), esc_html__( 'View insights', 'nhrrob-post-insights' ) ) );
+
+		return $links;
 	}
 
 	/**
@@ -63,6 +111,26 @@ class Admin {
 			<div id="nhrrob-post-insights-app"></div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The post types the app can be narrowed to, with their names, for the
+	 * type filter.
+	 *
+	 * @return array Rows with name and label.
+	 */
+	private static function types() {
+		$types = [];
+
+		foreach ( Filters::types() as $name ) {
+			$object  = get_post_type_object( $name );
+			$types[] = [
+				'name'  => $name,
+				'label' => $object ? (string) $object->labels->name : $name,
+			];
+		}
+
+		return $types;
 	}
 
 	/**
@@ -92,6 +160,9 @@ class Admin {
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'pluginName' => __( 'Post Insights', 'nhrrob-post-insights' ),
 				'version'    => NHRROB_POST_INSIGHTS_VERSION,
+				'extra'      => Columns::get(),
+				'types'      => self::types(),
+				'today'      => current_time( 'Y-m-d' ),
 			]
 		);
 
@@ -100,5 +171,15 @@ class Admin {
 			wp_enqueue_style( $handle, $url . '/style-index.css', [], (string) filemtime( $dir . '/style-index.css' ) );
 			wp_style_add_data( $handle, 'rtl', 'replace' );
 		}
+
+		/**
+		 * After the app is enqueued on its screen: an add-on enqueues the script
+		 * that adds its screens and tabs (the JS filters
+		 * `nhrrobPostInsights.screens` and `nhrrobPostInsights.postTabs`). The
+		 * app starts on DOMContentLoaded, so a footer script is in time.
+		 *
+		 * @param string $handle The app's script handle.
+		 */
+		do_action( 'nhrrob_post_insights_enqueue', $handle );
 	}
 }
